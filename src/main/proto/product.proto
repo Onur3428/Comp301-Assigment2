@@ -1,0 +1,50 @@
+// COMP301 - gRPC Product Service contract.
+//
+// Field numbers are part of the wire format: once published they must never be
+// changed or reused. New fields are only added with the next unused number.
+
+syntax = "proto3";
+
+// Protobuf package (namespace used on the wire, e.g. "product.ProductService").
+package product;
+
+// Java code-generation options.
+option java_package = "com.example.product";
+option java_multiple_files = true;
+option java_outer_classname = "ProductProto";
+
+// A product offered by the online shop.
+message Product {
+  int32 product_id = 1;    // unique product identifier
+  string name = 2;         // display name
+  string description = 3;  // short description
+  double price = 4;        // unit price
+  bool available = 5;      // true if the product can currently be ordered
+  string category = 6;     // Electronics, Books, Home, Accessories, ...
+  float rating = 7;        // Task 5.2 schema evolution: added with the next unused field number
+}
+
+// Request for a single product by its ID.
+message ProductRequest {
+  int32 product_id = 1;
+}
+
+// Empty request used by the list and streaming operations.
+message ProductListRequest {
+}
+
+// Response containing a collection of products.
+message ProductListResponse {
+  repeated Product products = 1;
+}
+
+service ProductService {
+  // Unary: one product ID in, one Product out.
+  rpc GetProduct (ProductRequest) returns (Product);
+
+  // Unary: empty request in, one list response with all available products out.
+  rpc GetAvailableProducts (ProductListRequest) returns (ProductListResponse);
+
+  // Server streaming: empty request in, available products sent one by one.
+  rpc StreamProducts (ProductListRequest) returns (stream Product);
+}
